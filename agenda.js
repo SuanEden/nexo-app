@@ -43,16 +43,19 @@ function create({token,storage,fetch,now=()=>Date.now()}){
   try{current=(await http(base+'?maxResults=2500&singleEvents=true&timeMin='+encodeURIComponent(new Date(now()).toISOString()))).items||[];}
   catch(e){if(retry&&(e.status===404||e.status===410)){storage.setItem(KEY,'');return sync(tasks,false);}throw e;}
   const existing=new Map(current.map(x=>[x.id,x]));let changed=0;
+  /* O Google informa em cada evento quem o criou: serve para mostrar em qual conta os avisos estão. */
+  const remember=event=>{const email=event?.creator?.email;if(email)storage.setItem(KEY+'.conta',email);};
+  current.forEach(remember);
   for(const [id,event] of desired){
    const old=existing.get(id);
    if(old&&same(old,event))continue;
-   if(old)await http(base+'/'+id,'PUT',event);
-   else try{await http(base,'POST',event);}catch(e){if(e.status!==409)throw e;await http(base+'/'+id,'PUT',event);}
+   if(old)remember(await http(base+'/'+id,'PUT',event));
+   else try{remember(await http(base,'POST',event));}catch(e){if(e.status!==409)throw e;remember(await http(base+'/'+id,'PUT',event));}
    changed++;
   }
   /* Só remove avisos que ainda não começaram; o que já passou fica como histórico. */
   for(const [id,old] of existing)if(!desired.has(id)&&id.startsWith('ne')&&Date.parse(old.start?.dateTime)>now()){await http(base+'/'+id,'DELETE');changed++;}
-  return {changed};
+  return {changed,account:storage.getItem(KEY+'.conta')||''};
  }
  let queue=Promise.resolve();
  return {sync(tasks){const next=queue.then(()=>sync(tasks));queue=next.catch(()=>{});return next;}};

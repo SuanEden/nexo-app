@@ -21,7 +21,7 @@ function note(text,link){
  if(link){box.href=link;box.target='_blank';box.rel='noopener';}
  /* Aviso pequeno, na letra do app, acima do menu de baixo. */
  box.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:2147483000;width:max-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:999px;background:#1f2937;color:#e6edf3;border:1px solid #374151;font:500 13px/1.4 Inter,Roboto,Arial,sans-serif;text-align:center;box-shadow:0 10px 30px #0007';
- box.onclick=()=>box.remove();document.body.append(box);setTimeout(()=>box.remove(),link?15000:3000);
+ box.onclick=()=>box.remove();document.body.append(box);setTimeout(()=>box.remove(),link||text.includes('@')?15000:3000);
 }
 
 /* Os valores vêm crus (números de série para datas), como o Apps Script os enxerga. */
@@ -114,7 +114,7 @@ async function serve(){
  const agenda=window.NexoAgenda&&window.NexoAgenda.create({token:()=>token,storage:localStorage,fetch:(...a)=>window.fetch(...a)});
  function reminders(data){
   if(!agenda||!agendaOk){if(!warned&&data.tasks.some(t=>t.lembrete!==''&&t.hora)){warned=true;note('Lembretes na Agenda desligados: feche o app, entre de novo e marque a permissão da Agenda.');}return;}
-  agenda.sync(data.tasks).then(r=>{if(r.changed)note('Google Agenda atualizada ('+r.changed+').');}).catch(e=>{
+  agenda.sync(data.tasks).then(r=>{if(r.changed)note('Google Agenda atualizada ('+r.changed+')'+(r.account?' na conta '+r.account:'')+'.');}).catch(e=>{
    if(warned)return;warned=true;
    if(e.message==='DESATIVADA')note('Toque aqui para ativar a Google Calendar API. Depois feche e abra o app.','https://console.cloud.google.com/apis/library/calendar-json.googleapis.com?project=532019630129');
    else note('Não foi possível atualizar a Agenda. '+e.message);
