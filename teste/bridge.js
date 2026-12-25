@@ -4,7 +4,7 @@
 const CLIENT_ID='532019630129-3ud7ko8kn79v9hg2t49du0e6glb1illl.apps.googleusercontent.com';
 const TRIAL=document.documentElement.dataset.nexoMode==='teste';
 const SCOPE='https://www.googleapis.com/auth/spreadsheets'+(TRIAL?'':'.readonly');
-const SHEET_KEY=TRIAL?'nexo.pwa.teste.sheet':'nexo.teste.sheet',TOKEN_KEY=TRIAL?'nexo.pwa.teste.token':'nexo.pwa.token';
+const SHEET_KEY='nexo.teste.sheet',TOKEN_KEY=TRIAL?'nexo.pwa.teste.token':'nexo.pwa.token';
 const API='https://sheets.googleapis.com/v4/spreadsheets/';
 const READ_ONLY='Este app novo ainda só lê. Para alterar, use o app atual.';
 const $=id=>document.getElementById(id);
@@ -119,8 +119,7 @@ function ready(){
  if(sheet&&saved&&saved.until>Date.now()){token=saved.token;start();return;}
  $('pwa-enter').onclick=()=>{
   const id=sheet||sheetId($('pwa-sheet').value);
-  if(!id){say(TRIAL?'Cole o link da CÓPIA da planilha.':'Cole o link da planilha do Nexo.');return;}
-  if(TRIAL&&id===sheetId(store(localStorage,'nexo.teste.sheet')||'')){say('Esse é o link da planilha verdadeira. Faça uma cópia e cole o link dela.');return;}
+  if(!id){say('Cole o link da planilha do Nexo.');return;}
   if(!window.google?.accounts?.oauth2){say('O Google ainda está carregando. Toque de novo.');return;}
   say('Entrando…');
   google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
