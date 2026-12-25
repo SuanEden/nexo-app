@@ -2,7 +2,9 @@
 (() => {
 'use strict';
 const CLIENT_ID='532019630129-3ud7ko8kn79v9hg2t49du0e6glb1illl.apps.googleusercontent.com';
-const SCOPE='https://www.googleapis.com/auth/spreadsheets.readonly';
+const MODE=document.documentElement.dataset.nexoMode||'',WRITES=!!MODE;
+const SCOPE='https://www.googleapis.com/auth/spreadsheets'+(WRITES?'':'.readonly');
+const SHEET_KEY='nexo.teste.sheet',TOKEN_KEY=MODE==='teste'?'nexo.pwa.teste.token':WRITES?'nexo.pwa.rw.token':'nexo.pwa.token';
 const API='https://sheets.googleapis.com/v4/spreadsheets/';
 const READ_ONLY='Este app novo ainda só lê. Para alterar, use o app atual.';
 const $=id=>document.getElementById(id);
@@ -34,7 +36,7 @@ function records(values){
 async function get(path){
  if(!token)throw new Error('Sua entrada venceu. Feche o app e abra de novo.');
  const response=await fetch(API+sheet+path,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
- if(response.status===401){store(sessionStorage,'nexo.pwa.token','');token='';throw new Error('Sua entrada venceu. Feche o app e abra de novo.');}
+ if(response.status===401){store(sessionStorage,TOKEN_KEY,'');token='';throw new Error('Sua entrada venceu. Feche o app e abra de novo.');}
  if(!response.ok)throw new Error(response.status===403?'A conta escolhida não tem acesso à planilha.':'O Google respondeu com erro '+response.status+'.');
  return response.json();
 }
@@ -92,20 +94,28 @@ function runner(success,failure){return {
 };}
 window.google=window.google||{};
 window.google.script={run:runner(()=>{},()=>{})};
-window.NEXO_READ_ONLY=READ_ONLY;
+if(!WRITES)window.NEXO_READ_ONLY=READ_ONLY;
 
-function start(){
+/* Quando o app grava, quem responde são as próprias regras do app atual (Code.gs). */
+async function serve(){
+ const source=await (await fetch('server.gs.js',{cache:'no-cache'})).text();
+ const engine=window.NexoGas.create({source,sheetId:sheet,token:()=>token,storage:localStorage,prefix:MODE==='teste'?'nexo.pwa.teste.':'nexo.pwa.',fetch:(...a)=>window.fetch(...a)});
+ const run=(success,failure)=>({withSuccessHandler:f=>run(f,failure),withFailureHandler:f=>run(success,f),nexoCall(method,payload){engine.call(method,payload).then(success,failure);}});
+ window.google.script={run:run(()=>{},()=>{})};
+}
+async function start(){
+ if(WRITES){try{await serve();}catch(e){say('Não foi possível abrir o app. Recarregue a página.');return;}}
  $('pwa-login').remove();
  const app=document.createElement('script');app.src='app.js';document.body.append(app);
 }
 const say=text=>{$('pwa-status').textContent=text;};
 function ready(){
- /* Reaproveita a planilha informada no teste de conexão; aceita também #planilha=ID. */
+ /* A versão principal reaproveita a planilha do teste de conexão; aceita também #planilha=ID. */
  const linked=/^#planilha=([A-Za-z0-9_-]{20,})$/.exec(location.hash);
- if(linked){store(localStorage,'nexo.teste.sheet',linked[1]);history.replaceState(null,'',location.pathname);}
- sheet=sheetId(store(localStorage,'nexo.teste.sheet')||'');
+ if(linked){store(localStorage,SHEET_KEY,linked[1]);history.replaceState(null,'',location.pathname);}
+ sheet=sheetId(store(localStorage,SHEET_KEY)||'');
  $('pwa-sheet-row').hidden=!!sheet;
- const saved=(()=>{try{return JSON.parse(store(sessionStorage,'nexo.pwa.token')||'null');}catch(e){return null;}})();
+ const saved=(()=>{try{return JSON.parse(store(sessionStorage,TOKEN_KEY)||'null');}catch(e){return null;}})();
  if(sheet&&saved&&saved.until>Date.now()){token=saved.token;start();return;}
  $('pwa-enter').onclick=()=>{
   const id=sheet||sheetId($('pwa-sheet').value);
@@ -114,10 +124,10 @@ function ready(){
   say('Entrando…');
   google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
    callback:answer=>{
-    if(!answer.access_token||(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(answer,SCOPE))){say('Marque a permissão de ver planilhas e tente de novo.');return;}
+    if(!answer.access_token||(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(answer,SCOPE))){say('Marque a permissão das planilhas e tente de novo.');return;}
     sheet=id;token=answer.access_token;
-    store(localStorage,'nexo.teste.sheet',id);
-    store(sessionStorage,'nexo.pwa.token',JSON.stringify({token,until:Date.now()+(Number(answer.expires_in||3600)-60)*1000}));
+    store(localStorage,SHEET_KEY,id);
+    store(sessionStorage,TOKEN_KEY,JSON.stringify({token,until:Date.now()+(Number(answer.expires_in||3600)-60)*1000}));
     start();
    },
    error_callback:()=>say('A janela de entrada foi fechada ou bloqueada.')}).requestAccessToken();

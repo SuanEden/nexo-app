@@ -259,7 +259,7 @@ function replayPending(type='main'){
   if((type==='extra')===extra)optimisticPatch(item.method,item.payload);
  }
 }
-function enqueueWrite(method,data,{close=true,notify=true}={}){if(window.NEXO_READ_ONLY){toast(window.NEXO_READ_ONLY,true);return false;}
+function enqueueWrite(method,data,{close=true,notify=true}={}){
  if(!state.loaded){toast('Abra seu espaço antes de salvar.',true);return false;}
  if(!OPTIMISTIC_METHODS.has(method))return false;
  if(!refreshPending()||queueFailed){queueLabel();toast('Confira as pendências existentes antes de salvar outra alteração.',true);return false;}
@@ -385,7 +385,7 @@ async function load(showSpinner=true){if(ui.loading)return false;ui.loading=true
   queueRefreshError=false;return true;
 }
  catch(err){if(!state.loaded)showError(err);else toast('Não foi possível atualizar. Os dados exibidos podem estar desatualizados.',true);syncStatus('Falha ao sincronizar');nexoFinishOpening(true);return false;}finally{ui.loading=false;}}
-async function action(method,payload,{close=true,notify=true}={}){if(window.NEXO_READ_ONLY){toast(window.NEXO_READ_ONLY,true);return false;}
+async function action(method,payload,{close=true,notify=true}={}){
  if(OPTIMISTIC_METHODS.has(method))return enqueueWrite(method,payload,{close,notify});
  if(!refreshPending()||pendingWrites.length||queueRunning||queueReconciling){queueLabel();toast('Aguarde a sincronização antes de excluir ou alterar subtarefas.',true);return false;}
  if(ui.busy)return false;ui.busy=true;syncStatus('Salvando alterações…',true);
@@ -2373,7 +2373,7 @@ async function loadExtras(force=false){
  extraPending=(async()=>{const payload=await api('getOrganizador');if(!payload||!Array.isArray(payload.listas)||!Array.isArray(payload.itens)||!Array.isArray(payload.registros))throw new Error('Dados de listas incompletos.');suanMarkConfirmed(payload.listas,'list');suanMarkConfirmed(payload.itens,'item');state.extras=payload;extraLoaded=true;extraLoadedAt=Date.now();replayPending('extra');})().finally(()=>{extraPending=null;});
  return extraPending;
 }
-async function extraAction(method,payload){if(window.NEXO_READ_ONLY){toast(window.NEXO_READ_ONLY,true);return false;}if(OPTIMISTIC_METHODS.has(method))return enqueueWrite(method,payload);if(!refreshPending()||pendingWrites.length||queueRunning||queueReconciling){queueLabel();toast('Sincronize as pendências antes de excluir.',true);return false;}if(ui.busy)return false;ui.busy=true;syncStatus('Salvando alterações…',true);
+async function extraAction(method,payload){if(OPTIMISTIC_METHODS.has(method))return enqueueWrite(method,payload);if(!refreshPending()||pendingWrites.length||queueRunning||queueReconciling){queueLabel();toast('Sincronize as pendências antes de excluir.',true);return false;}if(ui.busy)return false;ui.busy=true;syncStatus('Salvando alterações…',true);
  const save=$('modal-layer')?.querySelector('.modal-footer .primary');const label=save?.innerHTML;
  if(save){save.disabled=true;save.textContent='Salvando…';}
  let ok=false;
