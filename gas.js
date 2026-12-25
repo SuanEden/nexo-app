@@ -6,7 +6,9 @@ const API='https://sheets.googleapis.com/v4/spreadsheets/';
 const ZONE='America/Sao_Paulo';
 const DAY=['prazo','meu_dia_data','vencimento','inicio','fim','data'];
 /* Métodos que dependem de dados guardados só no Apps Script. */
-const ELSEWHERE=/^(saveTaskTemplate|deleteTaskTemplate|setReminderSettings|sendReminderTest|startFocusSession|stopFocusSession|createWorkspace)$/;
+/* Os modelos de tarefa ficam numa aba própria, para não dependerem do aparelho. */
+const TEMPLATES='ModelosTarefaApp';
+const ELSEWHERE=/^(setReminderSettings|sendReminderTest|startFocusSession|stopFocusSession|createWorkspace)$/;
 const READ=/^(get)/;
 
 const parts=(date,zone)=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date).map(p=>[p.type,p.value]));
@@ -103,12 +105,13 @@ function create({source,sheetId,token,storage,prefix,fetch}){
   const data=await http('/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER&'+tabs.map(t=>'ranges='+encodeURIComponent(quote(t.title))).join('&'));
   return makeBook(meta.properties?.title||'',tabs.map((t,i)=>({id:t.sheetId,name:t.title,values:data.valueRanges[i].values||[]})));
  }
+ let templates=null,templateKey='';
  const readProps=()=>{try{return JSON.parse(storage.getItem(prefix+'props')||'{}');}catch(e){return {};}};
  const writeProps=all=>storage.setItem(prefix+'props',JSON.stringify(all));
  const props={
-  getProperty:key=>(pendingProps||readProps())[key]??null,
+  getProperty:key=>key===templateKey?templates:(pendingProps||readProps())[key]??null,
   getProperties:()=>({...(pendingProps||readProps())}),
-  setProperty(key,value){(pendingProps||(pendingProps=readProps()))[key]=String(value);},
+  setProperty(key,value){if(key===templateKey){templates=String(value);return;}(pendingProps||(pendingProps=readProps()))[key]=String(value);},
   deleteProperty(key){delete (pendingProps||(pendingProps=readProps()))[key];}
  };
  const lock={waitLock(){},releaseLock(){}};
@@ -122,12 +125,16 @@ function create({source,sheetId,token,storage,prefix,fetch}){
    parseDate:(text,zone)=>new Date(text.replace(' ','T')+':00-03:00')},
   MailApp:{},ScriptApp:{getProjectTriggers:()=>[],getService:()=>({getUrl:()=>''})},HtmlService:{}
  };
- const server=new Function(...Object.keys(env),source+'\nreturn {nexoCall,nexoWorkspaceKey_,nexoSession_};')(...Object.values(env));
+ const server=new Function(...Object.keys(env),source+'\nreturn {nexoCall,nexoWorkspaceKey_,nexoSession_,templateKey:NEXO_TEMPLATE_KEY};')(...Object.values(env));
  async function run(method,payload){
   if(ELSEWHERE.test(method))throw new Error('Este recurso ainda só funciona no app atual.');
   book=await load();pendingProps=null;
+  templateKey=server.templateKey;
+  const tab=book.api.getSheetByName(TEMPLATES),savedTemplates=tab?String(tab.getRange(2,2).getValues()[0][0]||'')||null:null;
+  templates=savedTemplates;
   const key=server.nexoWorkspaceKey_(server.nexoSession_());
   const result=server.nexoCall(method,payload,key);
+  if(templates!==savedTemplates)(tab||book.api.insertSheet(TEMPLATES)).getRange(1,1,2,2).setValues([['id','dados'],['modelos',templates||'[]']]);
   const {creations,cells,appends,removals}=changes(book);
   if(READ.test(method)){pendingProps=null;return result;}
   const wrote=creations.length||cells.length||appends.length||removals.length;
