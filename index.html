@@ -43,7 +43,12 @@ const rows=values=>{const [head=[],...all]=values||[];return all.map(r=>Object.f
 async function read(token,id){
  const url='https://sheets.googleapis.com/v4/spreadsheets/'+id+'/values:batchGet?ranges=Tarefas&ranges=Projetos';
  const response=await fetch(url,{headers:{Authorization:'Bearer '+token}});
- if(response.status===403)throw Error('Sem permissão. Use a conta dona da planilha e confira se a Google Sheets API está ativada.');
+ if(response.status===403){
+  const error=((await response.json().catch(()=>({}))).error)||{},detail=JSON.stringify(error);
+  if(/SERVICE_DISABLED|has not been used|is disabled/.test(detail))throw Error('A Google Sheets API não está ativada no projeto deste ID. Ative em: console.cloud.google.com/apis/library/sheets.googleapis.com?project=532019630129 e espere 5 minutos.');
+  if(/SCOPE|insufficient authentication/i.test(detail))throw Error('A permissão de ver planilhas não foi marcada. Toque em Entrar de novo e marque a caixa das planilhas.');
+  throw Error('A conta escolhida não tem acesso a esta planilha. Entre com a conta dona dela. ('+(error.message||'403')+')');
+ }
  if(response.status===404||response.status===400)throw Error('Planilha do Nexo não encontrada nesse link.');
  if(!response.ok)throw Error('O Google respondeu com erro '+response.status+'.');
  const [tasks,projects]=(await response.json()).valueRanges.map(x=>rows(x.values));
@@ -60,7 +65,7 @@ $('form').onsubmit=event=>{
  try{localStorage.setItem('nexo.teste.client',client);localStorage.setItem('nexo.teste.sheet',$('sheet').value);}catch(e){}
  say('Entrando…');
  google.accounts.oauth2.initTokenClient({client_id:client,scope:'https://www.googleapis.com/auth/spreadsheets.readonly',
-  callback:answer=>{if(!answer.access_token){say('O Google não liberou o acesso.');return;}say('Lendo…');read(answer.access_token,id).catch(e=>say(e.message));},
+  callback:answer=>{if(!answer.access_token){say('O Google não liberou o acesso.');return;}if(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(answer,'https://www.googleapis.com/auth/spreadsheets.readonly')){say('A permissão de ver planilhas não foi marcada. Toque em Entrar de novo e marque a caixa das planilhas.');return;}say('Lendo…');read(answer.access_token,id).catch(e=>say(e.message));},
   error_callback:()=>say('A janela de login foi fechada ou bloqueada.')}).requestAccessToken();
 };
 </script>
