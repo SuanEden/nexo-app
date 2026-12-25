@@ -95,7 +95,7 @@ function create({source,sheetId,token,storage,prefix,fetch}){
  let queue=Promise.resolve(),book=null,pendingProps=null;
  async function http(path,options={}){
   const response=await fetch(API+sheetId+path,{...options,cache:'no-store',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'}});
-  if(response.status===401)throw new Error('Sua entrada venceu. Feche o app e abra de novo.');
+  if(response.status===401)throw new Error('Sua entrada venceu. Toque em "Entrar de novo".');
   if(!response.ok)throw new Error(response.status===403?'A conta escolhida não pode alterar esta planilha.':'O Google respondeu com erro '+response.status+'.');
   return response.json();
  }

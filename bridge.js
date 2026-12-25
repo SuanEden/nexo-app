@@ -42,9 +42,9 @@ function records(values){
  return all.map(row=>Object.fromEntries(columns.map(x=>[x.field,cell(x.field,row[x.index])]))).filter(x=>String(x.id||'').trim());
 }
 async function get(path){
- if(!token)throw new Error('Sua entrada venceu. Feche o app e abra de novo.');
+ if(!token)throw new Error('Sua entrada venceu. Toque em "Entrar de novo".');
  const response=await fetch(API+sheet+path,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
- if(response.status===401){store(sessionStorage,TOKEN_KEY,'');token='';throw new Error('Sua entrada venceu. Feche o app e abra de novo.');}
+ if(response.status===401){store(sessionStorage,TOKEN_KEY,'');token='';throw new Error('Sua entrada venceu. Toque em "Entrar de novo".');}
  if(!response.ok)throw new Error(response.status===403?'A conta escolhida não tem acesso à planilha.':'O Google respondeu com erro '+response.status+'.');
  return response.json();
 }
@@ -117,13 +117,33 @@ async function serve(){
    else note('Não foi possível atualizar a Agenda. '+e.message);
   });
  }
- const run=(success,failure)=>({withSuccessHandler:f=>run(f,failure),withFailureHandler:f=>run(success,f),nexoCall(method,payload){engine.call(method,payload).then(data=>{success(data);if(method==='getBootstrap')reminders(data);},failure);}});
+ const run=(success,failure)=>({withSuccessHandler:f=>run(f,failure),withFailureHandler:f=>run(success,f),nexoCall(method,payload){engine.call(method,payload).then(data=>{success(data);if(method==='getBootstrap')reminders(data);},e=>{expired(e);failure(e);});}});
  window.google.script={run:run(()=>{},()=>{})};
 }
+/* A entrada do Google dura cerca de 1 hora: um toque renova, sem fechar o app. */
+let until=0;
+function renewBar(){
+ if($('pwa-renew')||!window.google?.accounts?.oauth2)return;
+ const bar=document.createElement('button');bar.id='pwa-renew';bar.type='button';bar.textContent='Sua entrada venceu · Entrar de novo';
+ bar.style.cssText='position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:2147483001;min-height:52px;border:0;border-radius:14px;background:#2563eb;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 10px 30px #0008';
+ bar.onclick=()=>google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:MODE==='grava'?SCOPE+' '+AGENDA_SCOPE:SCOPE,prompt:'',
+  callback:answer=>{
+   if(!answer.access_token)return;
+   token=answer.access_token;until=Date.now()+(Number(answer.expires_in||3600)-60)*1000;
+   store(sessionStorage,TOKEN_KEY,JSON.stringify({token,agenda:agendaOk,until}));
+   bar.remove();$('nexo-sync-action')?.click();
+  },
+  error_callback:()=>note('A janela de entrada foi fechada ou bloqueada.')}).requestAccessToken();
+ document.body.append(bar);
+}
+const expired=e=>{if(/entrada venceu/i.test(e?.message||''))renewBar();};
+if(WRITES)setInterval(()=>{if(until&&Date.now()>until)renewBar();},20000);
 async function start(){
  if(WRITES){try{await serve();}catch(e){say('Não foi possível abrir o app. Recarregue a página.');return;}}
  $('pwa-login').remove();
- const app=document.createElement('script');app.src='app.js';document.body.append(app);
+ const app=document.createElement('script');app.src='app.js';
+ app.onload=()=>{const extra=document.createElement('script');extra.src='enhance.js';document.body.append(extra);};
+ document.body.append(app);
 }
 const say=text=>{$('pwa-status').textContent=text;};
 function ready(){
@@ -133,7 +153,7 @@ function ready(){
  sheet=sheetId(store(localStorage,SHEET_KEY)||'');
  $('pwa-sheet-row').hidden=!!sheet;
  const saved=(()=>{try{return JSON.parse(store(sessionStorage,TOKEN_KEY)||'null');}catch(e){return null;}})();
- if(sheet&&saved&&saved.until>Date.now()){token=saved.token;agendaOk=!!saved.agenda;start();return;}
+ if(sheet&&saved&&saved.until>Date.now()){token=saved.token;until=saved.until;agendaOk=!!saved.agenda;start();return;}
  $('pwa-enter').onclick=()=>{
   const id=sheet||sheetId($('pwa-sheet').value);
   if(!id){say('Cole o link da planilha do Nexo.');return;}
@@ -145,7 +165,8 @@ function ready(){
     sheet=id;token=answer.access_token;
     agendaOk=MODE==='grava'&&(!google.accounts.oauth2.hasGrantedAllScopes||google.accounts.oauth2.hasGrantedAllScopes(answer,AGENDA_SCOPE));
     store(localStorage,SHEET_KEY,id);
-    store(sessionStorage,TOKEN_KEY,JSON.stringify({token,agenda:agendaOk,until:Date.now()+(Number(answer.expires_in||3600)-60)*1000}));
+    until=Date.now()+(Number(answer.expires_in||3600)-60)*1000;
+    store(sessionStorage,TOKEN_KEY,JSON.stringify({token,agenda:agendaOk,until}));
     start();
    },
    error_callback:()=>say('A janela de entrada foi fechada ou bloqueada.')}).requestAccessToken();
