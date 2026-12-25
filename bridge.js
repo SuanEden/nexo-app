@@ -142,6 +142,7 @@ if(WRITES)setInterval(()=>{if(until&&Date.now()>until)renewBar();},20000);
 async function start(){
  if(WRITES){try{await serve();}catch(e){say('Não foi possível abrir o app. Recarregue a página.');return;}}
  $('pwa-login').remove();
+ window.NexoSplash?.();
  const app=document.createElement('script');app.src='app.js';
  app.onload=()=>{const extra=document.createElement('script');extra.src='enhance.js';document.body.append(extra);};
  document.body.append(app);
