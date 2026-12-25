@@ -4,14 +4,22 @@
 const CLIENT_ID='532019630129-3ud7ko8kn79v9hg2t49du0e6glb1illl.apps.googleusercontent.com';
 const MODE=document.documentElement.dataset.nexoMode||'',WRITES=!!MODE;
 const SCOPE='https://www.googleapis.com/auth/spreadsheets'+(WRITES?'':'.readonly');
-const SHEET_KEY='nexo.teste.sheet',TOKEN_KEY=MODE==='teste'?'nexo.pwa.teste.token':WRITES?'nexo.pwa.rw.token':'nexo.pwa.token';
+const AGENDA_SCOPE='https://www.googleapis.com/auth/calendar.app.created';
+const SHEET_KEY='nexo.teste.sheet',TOKEN_KEY=MODE==='teste'?'nexo.pwa.teste.token':WRITES?'nexo.pwa.rw2.token':'nexo.pwa.token';
 const API='https://sheets.googleapis.com/v4/spreadsheets/';
 const READ_ONLY='Este app novo ainda só lê. Para alterar, use o app atual.';
 const $=id=>document.getElementById(id);
 /* suaneden.github.io é compartilhado por outros sites: o acesso fica só nesta aba. */
 const store=(area,key,value)=>{try{if(value===undefined)return area.getItem(key);area.setItem(key,value);}catch(e){}return null;};
 const sheetId=value=>(/\/d\/([A-Za-z0-9_-]{20,})/.exec(value)||/^([A-Za-z0-9_-]{20,})$/.exec(String(value).trim())||[])[1]||'';
-let token='',sheet='';
+let token='',sheet='',agendaOk=false,warned=false;
+function note(text,link){
+ $('pwa-note')?.remove();
+ const box=document.createElement(link?'a':'div');box.id='pwa-note';box.textContent=text;box.setAttribute('role','status');
+ if(link){box.href=link;box.target='_blank';box.rel='noopener';}
+ box.style.cssText='position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:2147483000;padding:12px;border-radius:12px;background:#1f2937;color:#e6edf3;border:1px solid #374151;font:14px/1.4 system-ui,sans-serif;text-align:center';
+ box.onclick=()=>box.remove();document.body.append(box);setTimeout(()=>box.remove(),link?15000:5000);
+}
 
 /* Os valores vêm crus (números de série para datas), como o Apps Script os enxerga. */
 const serial=n=>new Date(Math.round((n-25569)*86400000));
@@ -100,7 +108,16 @@ if(!WRITES)window.NEXO_READ_ONLY=READ_ONLY;
 async function serve(){
  const source=await (await fetch('server.gs.js',{cache:'no-cache'})).text();
  const engine=window.NexoGas.create({source,sheetId:sheet,token:()=>token,storage:localStorage,prefix:MODE==='teste'?'nexo.pwa.teste.':'nexo.pwa.',fetch:(...a)=>window.fetch(...a)});
- const run=(success,failure)=>({withSuccessHandler:f=>run(f,failure),withFailureHandler:f=>run(success,f),nexoCall(method,payload){engine.call(method,payload).then(success,failure);}});
+ const agenda=window.NexoAgenda&&window.NexoAgenda.create({token:()=>token,storage:localStorage,fetch:(...a)=>window.fetch(...a)});
+ function reminders(data){
+  if(!agenda||!agendaOk){if(!warned&&data.tasks.some(t=>t.lembrete!==''&&t.hora)){warned=true;note('Lembretes na Agenda desligados: feche o app, entre de novo e marque a permissão da Agenda.');}return;}
+  agenda.sync(data.tasks).then(r=>{if(r.changed)note('Google Agenda atualizada ('+r.changed+').');}).catch(e=>{
+   if(warned)return;warned=true;
+   if(e.message==='DESATIVADA')note('Toque aqui para ativar a Google Calendar API. Depois feche e abra o app.','https://console.cloud.google.com/apis/library/calendar-json.googleapis.com?project=532019630129');
+   else note('Não foi possível atualizar a Agenda. '+e.message);
+  });
+ }
+ const run=(success,failure)=>({withSuccessHandler:f=>run(f,failure),withFailureHandler:f=>run(success,f),nexoCall(method,payload){engine.call(method,payload).then(data=>{success(data);if(method==='getBootstrap')reminders(data);},failure);}});
  window.google.script={run:run(()=>{},()=>{})};
 }
 async function start(){
@@ -116,18 +133,19 @@ function ready(){
  sheet=sheetId(store(localStorage,SHEET_KEY)||'');
  $('pwa-sheet-row').hidden=!!sheet;
  const saved=(()=>{try{return JSON.parse(store(sessionStorage,TOKEN_KEY)||'null');}catch(e){return null;}})();
- if(sheet&&saved&&saved.until>Date.now()){token=saved.token;start();return;}
+ if(sheet&&saved&&saved.until>Date.now()){token=saved.token;agendaOk=!!saved.agenda;start();return;}
  $('pwa-enter').onclick=()=>{
   const id=sheet||sheetId($('pwa-sheet').value);
   if(!id){say('Cole o link da planilha do Nexo.');return;}
   if(!window.google?.accounts?.oauth2){say('O Google ainda está carregando. Toque de novo.');return;}
   say('Entrando…');
-  google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
+  google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:MODE==='grava'?SCOPE+' '+AGENDA_SCOPE:SCOPE,
    callback:answer=>{
     if(!answer.access_token||(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(answer,SCOPE))){say('Marque a permissão das planilhas e tente de novo.');return;}
     sheet=id;token=answer.access_token;
+    agendaOk=MODE==='grava'&&(!google.accounts.oauth2.hasGrantedAllScopes||google.accounts.oauth2.hasGrantedAllScopes(answer,AGENDA_SCOPE));
     store(localStorage,SHEET_KEY,id);
-    store(sessionStorage,TOKEN_KEY,JSON.stringify({token,until:Date.now()+(Number(answer.expires_in||3600)-60)*1000}));
+    store(sessionStorage,TOKEN_KEY,JSON.stringify({token,agenda:agendaOk,until:Date.now()+(Number(answer.expires_in||3600)-60)*1000}));
     start();
    },
    error_callback:()=>say('A janela de entrada foi fechada ou bloqueada.')}).requestAccessToken();
