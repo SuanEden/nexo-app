@@ -12,13 +12,15 @@ function wanted(tasks,now){
   if(t.status==='concluida'||t.excluido_em||!/^\d{4}-\d{2}-\d{2}$/.test(prazo)||!/^\d{2}:\d{2}$/.test(hora)||!MINUTES.includes(lembrete))continue;
   const start=new Date(prazo+'T'+hora+':00-03:00');
   if(start.getTime()<=now)continue;
+  const all=[...new Set([lembrete,...String(t.lembretes_extra??'').split('|')])].filter(x=>MINUTES.includes(x));
   list.set(eventId(t.id),{id:eventId(t.id),status:'confirmed',summary:String(t.titulo||'Tarefa'),
    start:{dateTime:start.toISOString(),timeZone:'America/Sao_Paulo'},end:{dateTime:new Date(start.getTime()+15*60000).toISOString(),timeZone:'America/Sao_Paulo'},
-   reminders:{useDefault:false,overrides:[{method:'popup',minutes:Number(lembrete)}]}});
+   reminders:{useDefault:false,overrides:all.map(x=>({method:'popup',minutes:Number(x)}))}});
  }
  return list;
 }
-const same=(a,b)=>a.summary===b.summary&&Date.parse(a.start?.dateTime)===Date.parse(b.start.dateTime)&&a.reminders?.overrides?.[0]?.minutes===b.reminders.overrides[0].minutes;
+const minutesOf=e=>(e.reminders?.overrides||[]).map(o=>o.minutes).sort((x,y)=>x-y).join();
+const same=(a,b)=>a.summary===b.summary&&Date.parse(a.start?.dateTime)===Date.parse(b.start.dateTime)&&minutesOf(a)===minutesOf(b);
 
 function create({token,storage,fetch,now=()=>Date.now()}){
  const KEY='nexo.pwa.agenda';

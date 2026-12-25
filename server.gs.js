@@ -10,13 +10,13 @@ const NEXO = Object.freeze({
   names: { projects: 'Projetos', tasks: 'Tarefas', steps: 'Subtarefas' },
   schema: {
     Projetos: ['id','nome','descricao','url_externa','cor','arquivado','criado_em','atualizado_em','favorito'],
-    Tarefas: ['id','projeto_id','titulo','descricao','status','importante','meu_dia_data','prazo','ordem','criado_em','atualizado_em','concluido_em','prioridade','etiquetas','estimativa_minutos','inicio_planejado','link_referencia','kanban_posicoes','responsavel','excluido_em','hora','repeticao','repeticao_proxima_id','lembrete','lembrete_enviado'],
+    Tarefas: ['id','projeto_id','titulo','descricao','status','importante','meu_dia_data','prazo','ordem','criado_em','atualizado_em','concluido_em','prioridade','etiquetas','estimativa_minutos','inicio_planejado','link_referencia','kanban_posicoes','responsavel','excluido_em','hora','repeticao','repeticao_proxima_id','lembrete','lembrete_enviado','lembretes_extra'],
     Subtarefas: ['id','tarefa_id','titulo','concluida','ordem','criado_em','atualizado_em','excluido_em']
   }
 });
 
 /* Colunas da 3.0 criadas na primeira gravação (nexoHeaders_); ausência não é falha de estrutura. */
-const NEXO_LAZY_TASK_COLUMNS=['hora','repeticao','repeticao_proxima_id','lembrete','lembrete_enviado'];
+const NEXO_LAZY_TASK_COLUMNS=['hora','repeticao','repeticao_proxima_id','lembrete','lembrete_enviado','lembretes_extra'];
 const NEXO_LEGACY_OWNER='owner@local';
 const NEXO_WORKSPACE_BOOK='nexo.workspace.book.v1';
 const NEXO_WORKSPACE_READY='nexo.workspace.ready.v1';
@@ -200,6 +200,7 @@ function nexoRepeat_(value){
 }
 /* 3.2: lembrete em minutos antes da hora ('' = sem lembrete). */
 const NEXO_REMINDER_OPTIONS=['0','5','15','30','60'];
+function nexoExtras_(value,main){const first=String(main??'');return first===''?'':[...new Set(String(value??'').split('|'))].filter(v=>v!==first&&NEXO_REMINDER_OPTIONS.includes(v)).join('|');}
 function nexoReminder_(value){
  const s=String(value==null?'':value).trim();
  if(!s)return '';
@@ -244,7 +245,7 @@ function nexoRepeatSpawn_(record,now){
   estimativa_minutos:Number(record.estimativa_minutos)||0,inicio_planejado:'',link_referencia:record.link_referencia||'',
   kanban_posicoes:'',responsavel:record.responsavel||'',excluido_em:'',hora:nexoHour_(record.hora),
   repeticao:/^(mensal|anual)$/.test(rule)?rule+':'+Number(base.slice(8,10)):rule,repeticao_proxima_id:'',
-  lembrete:nexoReminder_(record.lembrete),lembrete_enviado:''
+  lembrete:nexoReminder_(record.lembrete),lembrete_enviado:'',lembretes_extra:nexoExtras_(record.lembretes_extra,record.lembrete)
  });
  const steps=nexoRead_(NEXO.names.steps).filter(s=>String(s.tarefa_id)===String(record.id)&&nexoActive_(s)).sort((a,b)=>(Number(a.ordem)||0)-(Number(b.ordem)||0));
  if(steps.length){
@@ -461,11 +462,12 @@ function upsertTask(input){
       excluido_em:'',
       hora:hora===undefined?nexoHour_(old?.hora):hora,
       repeticao:repeticao===undefined?nexoRepeat_(old?.repeticao):repeticao,
-      lembrete:lembrete===undefined?nexoReminder_(old?.lembrete):lembrete
+      lembrete:lembrete===undefined?nexoReminder_(old?.lembrete):lembrete,
+      lembretes_extra:nexoExtras_(input.lembretes_extra??old?.lembretes_extra,lembrete===undefined?old?.lembrete:lembrete)
     };
     if(old){
       const expected=String(input.expected_atualizado_em||'');
-      const same=['projeto_id','titulo','descricao','status','importante','meu_dia_data','prazo','ordem','prioridade','etiquetas','estimativa_minutos','inicio_planejado','link_referencia','kanban_posicoes','responsavel','hora','repeticao','lembrete']
+      const same=['projeto_id','titulo','descricao','status','importante','meu_dia_data','prazo','ordem','prioridade','etiquetas','estimativa_minutos','inicio_planejado','link_referencia','kanban_posicoes','responsavel','hora','repeticao','lembrete','lembretes_extra']
         .every(key=>String(old[key]??'')===String(values[key]??''));
       if(expected&&String(old.atualizado_em)!==expected){
         if(same&&!toInsert.length)return {ok:true,id,alreadyApplied:true};

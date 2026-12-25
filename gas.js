@@ -100,10 +100,12 @@ function create({source,sheetId,token,storage,prefix,fetch}){
   return response.json();
  }
  async function load(){
-  const meta=await http('?fields=properties.title,sheets.properties(sheetId,title)');
+  const meta=await http('?fields=properties.title,sheets.properties(sheetId,title,gridProperties.columnCount)');
   const tabs=meta.sheets.map(x=>x.properties);
   const data=await http('/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER&'+tabs.map(t=>'ranges='+encodeURIComponent(quote(t.title))).join('&'));
-  return makeBook(meta.properties?.title||'',tabs.map((t,i)=>({id:t.sheetId,name:t.title,values:data.valueRanges[i].values||[]})));
+  const loaded=makeBook(meta.properties?.title||'',tabs.map((t,i)=>({id:t.sheetId,name:t.title,values:data.valueRanges[i].values||[]})));
+  loaded.columns=new Map(tabs.map(t=>[t.sheetId,t.gridProperties?.columnCount]));
+  return loaded;
  }
  let templates=null,templateKey='';
  const readProps=()=>{try{return JSON.parse(storage.getItem(prefix+'props')||'{}');}catch(e){return {};}};
@@ -145,6 +147,9 @@ function create({source,sheetId,token,storage,prefix,fetch}){
    writeProps(half);
   }
   if(creations.length)await http(':batchUpdate',{method:'POST',body:JSON.stringify({requests:creations})});
+  const grow=[];
+  for(const sheet of book.sheets){const room=book.columns?.get(sheet.id),used=Math.max(0,...sheet.rows.map(r=>r.cells.length));if(room&&used>room)grow.push({appendDimension:{sheetId:sheet.id,dimension:'COLUMNS',length:used-room}});}
+  if(grow.length)await http(':batchUpdate',{method:'POST',body:JSON.stringify({requests:grow})});
   if(cells.length)await http('/values:batchUpdate',{method:'POST',body:JSON.stringify({valueInputOption:'USER_ENTERED',data:cells})});
   for(const add of appends)await http('/values/'+encodeURIComponent(add.range)+':append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS',{method:'POST',body:JSON.stringify({values:add.values})});
   if(removals.length)await http(':batchUpdate',{method:'POST',body:JSON.stringify({requests:removals})});
