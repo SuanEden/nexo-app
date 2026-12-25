@@ -4975,6 +4975,17 @@ html[data-theme=light] #sidebar .nexo-project-mark{filter:brightness(2.6) satura
  html[data-theme] body .modal-layer .nexo-step-row input.small-check:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect x='11' y='11' width='22' height='22' rx='7' fill='%2310b981'/%3E%3Cpath d='M16.5 22.5l4 4 7.5-8.5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/44px no-repeat!important}
  html[data-theme] body .modal-layer .nexo-step-row input.small-check::after{display:none!important}
 }
+@media (max-width:780px){
+ /* barra de cima: título inteiro, botões iguais em quadrados arredondados, perfil colorido */
+ html[data-theme] body .topbar{padding-left:14px!important;padding-right:14px!important;gap:8px}
+ html[data-theme] body .topbar .topbar-left{flex:1;min-width:0;gap:12px}
+ html[data-theme] body .topbar #breadcrumb{flex:1;min-width:0;font-size:20px!important;font-weight:800!important;letter-spacing:-.4px;color:var(--ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html[data-theme] body .topbar .topbar-right{flex:none;gap:8px}
+ html[data-theme] body .topbar #menu-toggle,html[data-theme] body .topbar #quick-search,html[data-theme] body .topbar .nexo-share-trigger{flex:none;display:grid!important;place-items:center;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;padding:0!important;border-radius:14px!important;background:color-mix(in srgb,var(--ink) 6%,transparent)!important;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important;color:var(--ink)!important}
+ html[data-theme] body .topbar .topbar-right #account-button{flex:none;width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important;border:0!important;border-radius:14px!important;background:linear-gradient(135deg,#2563eb,#7c3aed)!important;color:#fff!important;font-weight:800;font-size:16px}
+ /* compartilhar fica dentro do perfil (o botão com a inicial) */
+ html[data-theme] body .topbar .nexo-share-trigger{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -7350,6 +7361,7 @@ var qrcode = function() {
 }));
 </script>
 <div id="pwa-login" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(120% 60% at 50% 0%,#16243f,#0d1117 70%);color:#e6edf3;font:16px/1.4 system-ui,sans-serif">
+<style>#pwa-login>*:not([hidden]){animation:pwa-in .35s .45s both}@keyframes pwa-in{from{opacity:0}}</style>
 <img src="logo-192.png" alt="" width="88" height="88" style="justify-self:center;border-radius:22px;box-shadow:0 12px 40px #2563c066">
 <strong style="font-size:26px">Nexo Listas</strong>
 <span style="color:#9aa4b2">Suas tarefas, na sua planilha.</span>
