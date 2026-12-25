@@ -34,6 +34,10 @@ ul{list-style:none;padding:0}li{border-bottom:1px solid #21262d;padding:12px 0}l
 const $=id=>document.getElementById(id),say=text=>{$('status').textContent=text;};
 /* Fica só neste aparelho; o acesso (token) nunca é guardado. */
 for(const id of ['client','sheet']){try{$(id).value=localStorage.getItem('nexo.teste.'+id)||'';}catch(e){}}
+/* O ID do cliente é público por natureza. A planilha vem pelo trecho após # (não vai ao servidor) e fica fora do código. */
+if(!$('client').value)$('client').value='532019630129-3ud7ko8kn79v9hg2t49du0e6glb1illl.apps.googleusercontent.com';
+const linked=/^#planilha=([A-Za-z0-9_-]{20,})$/.exec(location.hash);
+if(linked){$('sheet').value=linked[1];history.replaceState(null,'',location.pathname);}
 const sheetId=value=>(/\/d\/([A-Za-z0-9_-]{20,})/.exec(value)||/^([A-Za-z0-9_-]{20,})$/.exec(value.trim())||[])[1];
 const rows=values=>{const [head=[],...all]=values||[];return all.map(r=>Object.fromEntries(head.map((k,i)=>[String(k).trim(),r[i]??''])));};
 async function read(token,id){
