@@ -17,8 +17,9 @@ function note(text,link){
  $('pwa-note')?.remove();
  const box=document.createElement(link?'a':'div');box.id='pwa-note';box.textContent=text;box.setAttribute('role','status');
  if(link){box.href=link;box.target='_blank';box.rel='noopener';}
- box.style.cssText='position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:2147483000;padding:12px;border-radius:12px;background:#1f2937;color:#e6edf3;border:1px solid #374151;font:14px/1.4 system-ui,sans-serif;text-align:center';
- box.onclick=()=>box.remove();document.body.append(box);setTimeout(()=>box.remove(),link?15000:5000);
+ /* Aviso pequeno, na letra do app, acima do menu de baixo. */
+ box.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:2147483000;width:max-content;max-width:calc(100% - 32px);padding:10px 18px;border-radius:999px;background:#1f2937;color:#e6edf3;border:1px solid #374151;font:500 13px/1.4 Inter,Roboto,Arial,sans-serif;text-align:center;box-shadow:0 10px 30px #0007';
+ box.onclick=()=>box.remove();document.body.append(box);setTimeout(()=>box.remove(),link?15000:3000);
 }
 
 /* Os valores vêm crus (números de série para datas), como o Apps Script os enxerga. */
