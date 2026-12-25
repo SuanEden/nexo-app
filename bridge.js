@@ -9,7 +9,9 @@ const SHEET_KEY='nexo.teste.sheet',TOKEN_KEY=MODE==='teste'?'nexo.pwa.teste.toke
 const API='https://sheets.googleapis.com/v4/spreadsheets/';
 const READ_ONLY='Este app novo ainda só lê. Para alterar, use o app atual.';
 const $=id=>document.getElementById(id);
-/* suaneden.github.io é compartilhado por outros sites: o acesso fica só nesta aba. */
+/* A entrada (vale cerca de 1 hora) fica guardada neste celular, para não pedir de novo a cada abertura.
+   suaneden.github.io é compartilhado com outros sites da mesma conta: eles também conseguiriam lê-la. */
+const KNOWN_KEY=TOKEN_KEY+'.conhecido';
 const store=(area,key,value)=>{try{if(value===undefined)return area.getItem(key);area.setItem(key,value);}catch(e){}return null;};
 const sheetId=value=>(/\/d\/([A-Za-z0-9_-]{20,})/.exec(value)||/^([A-Za-z0-9_-]{20,})$/.exec(String(value).trim())||[])[1]||'';
 let token='',sheet='',agendaOk=false,warned=false;
@@ -45,7 +47,7 @@ function records(values){
 async function get(path){
  if(!token)throw new Error('Sua entrada venceu. Toque em "Entrar de novo".');
  const response=await fetch(API+sheet+path,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
- if(response.status===401){store(sessionStorage,TOKEN_KEY,'');token='';throw new Error('Sua entrada venceu. Toque em "Entrar de novo".');}
+ if(response.status===401){store(localStorage,TOKEN_KEY,'');token='';throw new Error('Sua entrada venceu. Toque em "Entrar de novo".');}
  if(!response.ok)throw new Error(response.status===403?'A conta escolhida não tem acesso à planilha.':'O Google respondeu com erro '+response.status+'.');
  return response.json();
 }
@@ -131,7 +133,7 @@ function renewBar(){
   callback:answer=>{
    if(!answer.access_token)return;
    token=answer.access_token;until=Date.now()+(Number(answer.expires_in||3600)-60)*1000;
-   store(sessionStorage,TOKEN_KEY,JSON.stringify({token,agenda:agendaOk,until}));
+   store(localStorage,TOKEN_KEY,JSON.stringify({token,agenda:agendaOk,until}));
    bar.remove();$('nexo-sync-action')?.click();
   },
   error_callback:()=>note('A janela de entrada foi fechada ou bloqueada.')}).requestAccessToken();
@@ -154,25 +156,30 @@ function ready(){
  if(linked){store(localStorage,SHEET_KEY,linked[1]);history.replaceState(null,'',location.pathname);}
  sheet=sheetId(store(localStorage,SHEET_KEY)||'');
  $('pwa-sheet-row').hidden=!!sheet;
- const saved=(()=>{try{return JSON.parse(store(sessionStorage,TOKEN_KEY)||'null');}catch(e){return null;}})();
+ const saved=(()=>{try{return JSON.parse(store(localStorage,TOKEN_KEY)||'null');}catch(e){return null;}})();
  if(sheet&&saved&&saved.until>Date.now()){token=saved.token;until=saved.until;agendaOk=!!saved.agenda;start();return;}
- $('pwa-enter').onclick=()=>{
+ /* Quem já autorizou não precisa escolher conta nem aceitar de novo: a janela do Google abre e fecha sozinha. */
+ const known=!!sheet&&store(localStorage,KNOWN_KEY)==='1';
+ if(known){$('pwa-enter').textContent='Continuar';$('pwa-other').hidden=false;}
+ const enter=prompt=>{
   const id=sheet||sheetId($('pwa-sheet').value);
   if(!id){say('Cole o link da planilha do Nexo.');return;}
   if(!window.google?.accounts?.oauth2){say('O Google ainda está carregando. Toque de novo.');return;}
   say('Entrando…');
-  google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:MODE==='grava'?SCOPE+' '+AGENDA_SCOPE:SCOPE,
+  google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:MODE==='grava'?SCOPE+' '+AGENDA_SCOPE:SCOPE,...(prompt===undefined?{}:{prompt}),
    callback:answer=>{
     if(!answer.access_token||(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(answer,SCOPE))){say('Marque a permissão das planilhas e tente de novo.');return;}
     sheet=id;token=answer.access_token;
     agendaOk=MODE==='grava'&&(!google.accounts.oauth2.hasGrantedAllScopes||google.accounts.oauth2.hasGrantedAllScopes(answer,AGENDA_SCOPE));
-    store(localStorage,SHEET_KEY,id);
+    store(localStorage,SHEET_KEY,id);store(localStorage,KNOWN_KEY,'1');
     until=Date.now()+(Number(answer.expires_in||3600)-60)*1000;
-    store(sessionStorage,TOKEN_KEY,JSON.stringify({token,agenda:agendaOk,until}));
+    store(localStorage,TOKEN_KEY,JSON.stringify({token,agenda:agendaOk,until}));
     start();
    },
    error_callback:()=>say('A janela de entrada foi fechada ou bloqueada.')}).requestAccessToken();
  };
+ $('pwa-enter').onclick=()=>enter(known?'':undefined);
+ $('pwa-other').onclick=()=>enter('select_account');
 }
 ready();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

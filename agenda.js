@@ -1,4 +1,4 @@
-/* Lembretes na Google Agenda: uma agenda própria ("Nexo Tasks"), criada pelo app.
+/* Lembretes na Google Agenda: uma agenda própria ("Nexo Listas"), criada pelo app.
    Tarefa em aberto com data, hora e lembrete vira um evento com aviso no celular. */
 (function(global){
 'use strict';
@@ -34,8 +34,10 @@ function create({token,storage,fetch,now=()=>Date.now()}){
   let calendar=storage.getItem(KEY);
   if(!calendar){
    if(!desired.size)return {changed:0};
-   calendar=(await http('','POST',{summary:'Nexo Tasks',timeZone:'America/Sao_Paulo'})).id;storage.setItem(KEY,calendar);
+   calendar=(await http('','POST',{summary:'Nexo Listas',timeZone:'America/Sao_Paulo'})).id;storage.setItem(KEY,calendar);storage.setItem(KEY+'.nome','Nexo Listas');
   }
+  // agenda criada com o nome antigo: renomeia uma vez; se falhar, os lembretes seguem normais
+  if(storage.getItem(KEY+'.nome')!=='Nexo Listas'){try{await http('/'+encodeURIComponent(calendar),'PATCH',{summary:'Nexo Listas'});storage.setItem(KEY+'.nome','Nexo Listas');}catch(e){}}
   const base='/'+encodeURIComponent(calendar)+'/events';
   let current;
   try{current=(await http(base+'?maxResults=2500&singleEvents=true&timeMin='+encodeURIComponent(new Date(now()).toISOString()))).items||[];}

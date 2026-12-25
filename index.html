@@ -3,7 +3,7 @@
 <head>
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon-192.png">
+  <link rel="icon" href="logo-192.png">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0d1117">
@@ -23,7 +23,7 @@
       if(color)color.setAttribute('content',theme==='dark'?'#0d1117':'#f7f8fa');
     })();
   </script>
-  <title>Nexo Tasks</title>
+  <title>Nexo Listas</title>
   <meta name="application-version" content="3.4.2">
   <style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{--canvas:#f7f6f2;--paper:#fff;--ink:#282d2c;--ink-soft:#707774;--line:#e9e7e1;--nav:#202b29;--nav-2:#2d3835;--nav-muted:#a6b0ab;--accent:#af6d4d;--accent-light:#f6ede7;--green:#3c7c68;--shadow:0 14px 40px rgba(37,42,39,.06);font-family:'DM Sans',system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);font-synthesis:none}
@@ -33,7 +33,7 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 
-/* Nexo Tasks 1.1 — tema azul e azul-noturno; sem alterar a hierarquia visual aprovada. */
+/* Nexo Listas 1.1 — tema azul e azul-noturno; sem alterar a hierarquia visual aprovada. */
 :root{color-scheme:light;--canvas:#f3f7fc;--paper:#fff;--ink:#1c2b45;--ink-soft:#64758c;--line:#dfe7f2;--nav:#132746;--nav-2:#1b355a;--nav-muted:#b7cae8;--accent:#2769c3;--accent-light:#eaf2ff;--green:#326fc9;--shadow:0 14px 36px rgba(25,64,118,.07);--chart-strong:#1f3c70;--chart-muted:#7589aa}
 html,body{background:var(--canvas);color:var(--ink)}::selection{background:#c7ddfa}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline-color:#4a8de5}
 .brand-symbol{background:#5a96eb;color:white}.brand-muted{color:#bad2f8}.workspace-switch{border-color:#2d466b;background:var(--nav-2)}.workspace-avatar{background:#dceaff;color:#174b9c}.workspace-details small,.sidebar-foot,.sidebar-foot small,.sidebar-label{color:#a7c0e4}.workspace-dot,.status-led{background:#5da2ff}.sidebar-foot{border-color:#2d466b}.nav-item{color:#d0dff6}.nav-item:hover{background:#23426c}.nav-item.active{background:#275184}.nav-item.active:before{background:#79b5ff}.nav-item .nav-count{color:#bed2ef}.sidebar .icon-btn:hover{background:#294972}
@@ -98,7 +98,7 @@ html[data-theme="dark"] .widget-choice:hover{background:#214872}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(max-width:780px){.special-list-row{gap:12px;min-height:48px}.special-actions{display:flex;gap:8px}.special-item{align-items:flex-start}.special-item-main{min-width:140px}}
 
-/* Nexo Tasks 1.3.2 - Navegação compacta e painel organizável */
+/* Nexo Listas 1.3.2 - Navegação compacta e painel organizável */
 .sidebar .brand{display:flex;align-items:center;gap:8px;min-width:0}.sidebar .brand>.sidebar-compact-toggle{margin-left:auto}
 .sidebar-compact-toggle{width:27px;height:27px;min-width:27px;border-radius:7px;background:transparent;border:1px solid rgba(181,208,245,.25);color:#d1e3fc;font-size:24px;line-height:20px;cursor:pointer}
 .sidebar-compact-toggle:hover{background:rgba(134,178,241,.18)}.projects-section .section-head{gap:5px}.projects-section .section-head .sidebar-label{margin-right:auto}
@@ -124,7 +124,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:1100px){.sidebar-collapsed .sidebar{width:72px!important;min-width:72px!important}.dash-builder .widget-wide{grid-column:1}}
 @media(max-width:780px){.sidebar-collapsed .sidebar{width:min(280px,85vw)!important;min-width:0!important}.sidebar-collapsed .sidebar>.sidebar-section{margin-top:0}.sidebar-collapsed .sidebar .workspace-switch,.sidebar-collapsed .sidebar .sidebar-label,.sidebar-collapsed .sidebar .projects-section,.sidebar-collapsed .sidebar .sidebar-foot{display:flex!important}.sidebar-collapsed .sidebar .nav-item{width:100%;justify-content:flex-start}.sidebar-collapsed .sidebar .nav-item>span:not(.nav-icon){display:inline!important}.sidebar-collapsed .sidebar-compact-toggle{display:none!important}.dashboard-editor{grid-template-columns:1fr}}
 
-/* Nexo Tasks 1.3.3 — Gráficos Atlas, paleta azul (sem dependência React). */
+/* Nexo Listas 1.3.3 — Gráficos Atlas, paleta azul (sem dependência React). */
 .atlas-plot{min-width:0;color:var(--ink);font-variant-numeric:tabular-nums}
 .atlas-svg{display:block;width:100%;max-height:290px;overflow:visible}
 .atlas-gridline{stroke:var(--ink-soft);opacity:.16;stroke-width:1}
@@ -209,7 +209,7 @@ html[data-theme="dark"] .mobile-due-tag.is-late{color:#ffaaa6}
 @media(max-width:780px){.mobile-due-tag{display:inline-block}.modal-layer:not(.hidden){padding:0!important;align-items:flex-end!important;justify-content:center!important}.modal-layer .modal{margin:0!important;width:100vw!important;max-width:100vw!important;border-radius:18px 18px 0 0!important}}
 
 
-/* Link cruzado Atlas Financeiro ↔ Nexo Tasks (sem alterar a navegação interna) */
+/* Link cruzado Atlas Financeiro ↔ Nexo Listas (sem alterar a navegação interna) */
 .nexo-atlas-shortcut{text-decoration:none;cursor:pointer}
 .nexo-external-nav{margin-top:7px!important;padding-top:7px;border-top:1px solid rgba(168,199,239,.18)}
 .nexo-atlas-header{display:none;align-items:center;gap:4px;border:1px solid var(--line);border-radius:10px;padding:7px 9px;text-decoration:none;color:var(--accent);font-size:12px;font-weight:800;white-space:nowrap}
@@ -1065,7 +1065,7 @@ html{--nexo-ease:cubic-bezier(.2,.8,.2,1)}
  .btn,.nav-item,.icon-btn,.sidebar-new-task,.nexo-sync-action,.widget-action,.calendar-agenda-item,.task-row,.project-card,.special-list-row,.panel,.board-card,.kanban-flexible .board-card,.small-check,.kanban-complete{transition:none!important;transform:none!important}
  .nexo-fight-gif{visibility:hidden}
  .nexo-loader-art{height:38px}
- .nexo-loader-art:after{content:"Nexo Tasks";color:var(--ink-soft);font-size:14px}
+ .nexo-loader-art:after{content:"Nexo Listas";color:var(--ink-soft);font-size:14px}
 }
 
 
@@ -3005,7 +3005,7 @@ html[data-theme="dark"] .nexo-choice-trigger[aria-expanded="true"]{
  .nexo-task-editor .modal-footer .primary{flex:1}
 }
 
-/* Nexo Tasks · experiência consistente nos dois temas e refinamento mobile-first */
+/* Nexo Listas · experiência consistente nos dois temas e refinamento mobile-first */
 :root{
  --nexo-focus-ring:rgba(39,105,195,.24);
  --nexo-overlay:rgba(13,28,49,.48);
@@ -3332,7 +3332,7 @@ html[data-theme="dark"] .empty-illustration{border-color:#30435e;color:#9ebce5}
 }
 
 
-/* Nexo Tasks 2.3.1 — resumo semanal refinado e compartilhamento em modal único. */
+/* Nexo Listas 2.3.1 — resumo semanal refinado e compartilhamento em modal único. */
 .nexo-weekly-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .nexo-weekly-cards .nexo-weekly-metric::after{display:none}
 .nexo-weekly-cards .nexo-weekly-metric{
@@ -3870,7 +3870,7 @@ html[data-theme] .toast.error .toast-dismiss{color:inherit;border:1px solid curr
 }
 
 /* =====================================================================
-   Nexo Tasks 2.8 · visual "Escuro focado" (opção C aprovada por Suan Eden em 19/12/2026)
+   Nexo Listas 2.8 · visual "Escuro focado" (opção C aprovada por Suan Eden em 19/12/2026)
    Camada final: apenas aparência e organização. Sem mudança de dados, rotas ou funções.
    ===================================================================== */
 html[data-theme="dark"]{
@@ -4130,7 +4130,7 @@ html[data-theme] .nexo-quick-count:empty{display:none}
  html[data-theme] .nexo-quick-sheet::before{display:none}
 }
 /* ================================================================
-   Nexo Tasks 3.0 · Etapa 1 (docs/DESIGN-SYSTEM.md)
+   Nexo Listas 3.0 · Etapa 1 (docs/DESIGN-SYSTEM.md)
    Chips de projeto, grupos da lista, hora e repetição.
    Tokens: --nf-control-border (contraste 3:1 para contornos de controle).
    ================================================================ */
@@ -4190,7 +4190,7 @@ html[data-theme] .nexo-quick-sheet .modal-head .nexo-quick-more{flex:none}
 html[data-theme] .task-text>.nexo-task-meta,html[data-theme] .task-text>.nexo-checklist-chip,html[data-theme] .task-text>.mobile-due-tag{display:inline-flex;align-items:center;vertical-align:middle;margin:4px 10px 0 0;font-size:12px;line-height:1.3;font-weight:500}
 html[data-theme] .task-text>.nexo-checklist-chip{color:var(--ink-soft);font-variant-numeric:tabular-nums}
 /* ================================================================
-   Nexo Tasks 3.0 · Etapa 1.5 · Uso rápido (aprovada em 20/12/2026)
+   Nexo Listas 3.0 · Etapa 1.5 · Uso rápido (aprovada em 20/12/2026)
    Hoje limpo, navegação Hoje · Próximos · + · Listas · Mais, deslizar,
    menu da tarefa, folha de edição e telas Próximos, Listas e Mais.
    ================================================================ */
@@ -4281,7 +4281,7 @@ html[data-theme] .nexo-more-hint{font-size:13px;color:var(--ink-soft)}
 @media(prefers-reduced-motion:reduce){html[data-theme] .task-row{transition:none}}
 html[data-theme] .page-heading.nexo-heading-today p{display:block!important;margin:2px 0 0!important;font-size:13px!important;color:var(--ink-soft)!important;line-height:1.4}
 /* ================================================================
-   Nexo Tasks 3.1 · Etapa 2 · Planejador (aprovada em 20/12/2026)
+   Nexo Listas 3.1 · Etapa 2 · Planejador (aprovada em 20/12/2026)
    Hoje Lista/Agenda, Próximos Semana/Mês, arrastar entre dias.
    ================================================================ */
 html[data-theme] .nexo-seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--nf-raised)}
@@ -4347,7 +4347,7 @@ html[data-theme] .nexo-month-sel{margin-top:16px}
 html[data-theme] .nexo-month-list:empty{display:none}
 @media(prefers-reduced-motion:reduce){html[data-theme] .nexo-plan-card{transition:none}}
 /* ================================================================
-   Nexo Tasks 3.2 · Etapa 3 · Lembretes (aprovada em 20/12/2026)
+   Nexo Listas 3.2 · Etapa 3 · Lembretes (aprovada em 20/12/2026)
    ================================================================ */
 html[data-theme] .nexo-reminder-region{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:2750;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
 @media(min-width:781px){html[data-theme] .nexo-reminder-region{left:auto;right:24px;bottom:24px;width:380px}}
@@ -4380,7 +4380,7 @@ html[data-theme] .nexo-meta-reminder{color:var(--ink-soft)}
 html[data-theme] .nexo-switch-row,html[data-theme] .nexo-select-row{padding:10px 4px}
 html[data-theme] .nexo-rem-padrao{border:1px solid var(--nf-control-border)!important;border-radius:10px!important;padding:0 10px!important;background:var(--paper)!important;color:var(--ink)!important}
 /* ================================================================
-   Nexo Tasks 3.3 · Etapa 4 · Progresso e personalização (aprovada em 20/12/2026)
+   Nexo Listas 3.3 · Etapa 4 · Progresso e personalização (aprovada em 20/12/2026)
    ================================================================ */
 /* Cores de destaque: texto de destaque e botão principal com contraste AA nos dois temas. */
 html[data-theme="dark"][data-accent="green"]{--accent:#34d399;--green:#34d399;--accent-light:#10261f;--suan-brand-action:#047857;--suan-action-hover:#059669}
@@ -4980,7 +4980,7 @@ html[data-theme=light] #sidebar .nexo-project-mark{filter:brightness(2.6) satura
 <body>
 <div class="nexo-opening-overlay" id="nexo-opening-overlay" role="status" aria-label="Preparando seu espaço" aria-live="polite">
   <div class="nexo-opening-inner">
-    <div class="nexo-opening-brand"><span class="nexo-opening-symbol">✓</span><span>Nexo <strong>Tasks</strong></span></div>
+    <div class="nexo-opening-brand"><span class="nexo-opening-symbol">✓</span><span>Nexo <strong>Listas</strong></span></div>
     <div class="nexo-opening-fight" aria-hidden="true"><span class="nexo-fight-gif" aria-hidden="true">✓</span></div>
     <div class="nexo-opening-title">Preparando seu espaço</div>
     <p>Organizando seus projetos e tarefas…</p>
@@ -4989,7 +4989,7 @@ html[data-theme=light] #sidebar .nexo-project-mark{filter:brightness(2.6) satura
 </div>
 <div class="shell" id="shell" inert aria-busy="true">
   <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
-    <div class="brand"><span class="brand-symbol"><svg viewBox="0 0 32 32" fill="none"><path d="M7 17.2l6.2 6.1L25 9.5" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Nexo<span class="brand-muted">tasks</span></span><button type="button" id="sidebar-compact-toggle" class="sidebar-compact-toggle" aria-expanded="true" aria-label="Recolher menu lateral" title="Recolher menu lateral">‹</button><button type="button" class="icon-btn" id="mobile-close-menu" aria-label="Fechar menu lateral">×</button></div>
+    <div class="brand"><span class="brand-symbol"><img src="logo-192.png" alt="" style="width:100%;height:100%;border-radius:inherit;display:block"></span><span>Nexo <span class="brand-muted">Listas</span></span><button type="button" id="sidebar-compact-toggle" class="sidebar-compact-toggle" aria-expanded="true" aria-label="Recolher menu lateral" title="Recolher menu lateral">‹</button><button type="button" class="icon-btn" id="mobile-close-menu" aria-label="Fechar menu lateral">×</button></div>
     
     <div class="sidebar-section sidebar-primary-section"><button id="sidebar-new-task" class="sidebar-new-task" type="button" title="Criar nova tarefa" aria-label="Criar nova tarefa"><span aria-hidden="true">＋</span><span>Nova tarefa</span></button><div class="sidebar-label">PRINCIPAL</div><nav id="primary-nav" class="nav-list"></nav><button id="mobile-search-action" class="nav-item" type="button" aria-label="Buscar tarefas"><span aria-hidden="true">⌕</span><span>Buscar tarefas</span></button>
       <details class="sidebar-more-details" id="sidebar-more-details">
@@ -5004,7 +5004,7 @@ html[data-theme=light] #sidebar .nexo-project-mark{filter:brightness(2.6) satura
   </aside>
   <button type="button" class="sidebar-scrim" id="sidebar-scrim" aria-label="Fechar menu"></button>
   <div class="main-shell">
-    <header class="topbar"><div class="topbar-left"><button class="icon-btn mobile-toggle" id="menu-toggle" title="Abrir menu" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="breadcrumb" class="breadcrumb">Meu espaço <span>/</span> Visão geral</div></div><div class="topbar-right"><button id="nexo-sync-action" class="nexo-sync-action" type="button" title="Status da sincronização" aria-label="Ver status de sincronização"><span class="nexo-sync-indicator" aria-hidden="true"></span><span id="nexo-sync-text">Conectando</span></button><a class="nexo-atlas-header" href="https://suaneden.github.io/Atlas-Financeiro/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Atlas Financeiro em nova aba" title="Atlas Financeiro">↗ <span>Atlas</span></a><button class="theme-switch" id="theme-toggle" type="button" title="Alternar tema" aria-label="Ativar tema escuro">☾ <span>Tema escuro</span></button><span class="today-label" id="header-date"></span><span class="topbar-sep"></span><button class="icon-btn search-quick" id="quick-search" title="Buscar tarefas" aria-label="Buscar tarefas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button type="button" class="icon-btn" id="suan-command-button" title="Central de comandos" aria-label="Central de comandos">⌘</button><button class="avatar-button" id="account-button" title="Meu espaço" aria-label="Sobre o Nexo Tasks">S</button></div></header>
+    <header class="topbar"><div class="topbar-left"><button class="icon-btn mobile-toggle" id="menu-toggle" title="Abrir menu" aria-label="Abrir menu" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div id="breadcrumb" class="breadcrumb">Meu espaço <span>/</span> Visão geral</div></div><div class="topbar-right"><button id="nexo-sync-action" class="nexo-sync-action" type="button" title="Status da sincronização" aria-label="Ver status de sincronização"><span class="nexo-sync-indicator" aria-hidden="true"></span><span id="nexo-sync-text">Conectando</span></button><a class="nexo-atlas-header" href="https://suaneden.github.io/Atlas-Financeiro/" target="_blank" rel="noopener noreferrer" aria-label="Abrir Atlas Financeiro em nova aba" title="Atlas Financeiro">↗ <span>Atlas</span></a><button class="theme-switch" id="theme-toggle" type="button" title="Alternar tema" aria-label="Ativar tema escuro">☾ <span>Tema escuro</span></button><span class="today-label" id="header-date"></span><span class="topbar-sep"></span><button class="icon-btn search-quick" id="quick-search" title="Buscar tarefas" aria-label="Buscar tarefas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button type="button" class="icon-btn" id="suan-command-button" title="Central de comandos" aria-label="Central de comandos">⌘</button><button class="avatar-button" id="account-button" title="Meu espaço" aria-label="Sobre o Nexo Listas">S</button></div></header>
     <main class="content" id="content"><div class="nexo-public-placeholder" aria-hidden="true"><div class="nexo-placeholder-title"></div><div class="nexo-placeholder-cards"><div></div><div></div><div></div></div><div class="nexo-placeholder-panel"></div></div></main>
   </div>
 </div>
@@ -7350,11 +7350,12 @@ var qrcode = function() {
 }));
 </script>
 <div id="pwa-login" style="position:fixed;inset:0;z-index:2147483647;display:grid;place-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(120% 60% at 50% 0%,#16243f,#0d1117 70%);color:#e6edf3;font:16px/1.4 system-ui,sans-serif">
-<img src="icon-192.png" alt="" width="88" height="88" style="justify-self:center;border-radius:22px;box-shadow:0 12px 40px #2563c066">
-<strong style="font-size:26px">Nexo Tasks</strong>
+<img src="logo-192.png" alt="" width="88" height="88" style="justify-self:center;border-radius:22px;box-shadow:0 12px 40px #2563c066">
+<strong style="font-size:26px">Nexo Listas</strong>
 <span style="color:#9aa4b2">Suas tarefas, na sua planilha.</span>
 <label id="pwa-sheet-row" hidden>Link da planilha do Nexo<br><input id="pwa-sheet" autocomplete="off" style="width:100%;min-height:48px;margin-top:6px;border-radius:12px;border:1px solid #30363d;background:#161b22;color:inherit;padding:0 12px;box-sizing:border-box"></label>
 <button id="pwa-enter" type="button" style="min-height:52px;min-width:240px;border:0;border-radius:12px;background:#2563c0;color:#fff;font:600 16px system-ui">Entrar com Google</button>
+<button id="pwa-other" type="button" hidden style="min-height:44px;border:0;background:none;color:#8ab4f8;font:500 14px system-ui">Usar outra conta</button>
 <div id="pwa-status" role="status"></div>
 </div>
 <script src="https://accounts.google.com/gsi/client" async></script>
