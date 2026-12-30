@@ -5,7 +5,9 @@ const CLIENT_ID='532019630129-3ud7ko8kn79v9hg2t49du0e6glb1illl.apps.googleuserco
 const MODE=document.documentElement.dataset.nexoMode||'',WRITES=!!MODE;
 const SCOPE='https://www.googleapis.com/auth/spreadsheets'+(WRITES?'':'.readonly');
 const AGENDA_SCOPE='https://www.googleapis.com/auth/calendar.app.created';
-const SHEET_KEY='nexo.teste.sheet',TOKEN_KEY=MODE==='teste'?'nexo.pwa.teste.token':WRITES?'nexo.pwa.rw2.token':'nexo.pwa.token';
+/* Planilha fixa deste app. O acesso continua dependendo da conta Google ter permissão nela. */
+const SHEET='1M35qFJvYa3jACc6RvbTMIN5JaTe-KSUbUowGQp6li1Q';
+const TOKEN_KEY=MODE==='teste'?'nexo.pwa.teste.token':WRITES?'nexo.pwa.rw2.token':'nexo.pwa.token';
 const API='https://sheets.googleapis.com/v4/spreadsheets/';
 const READ_ONLY='Este app novo ainda só lê. Para alterar, use o app atual.';
 const $=id=>document.getElementById(id);
@@ -13,8 +15,8 @@ const $=id=>document.getElementById(id);
    suaneden.github.io é compartilhado com outros sites da mesma conta: eles também conseguiriam lê-la. */
 const KNOWN_KEY=TOKEN_KEY+'.conhecido';
 const store=(area,key,value)=>{try{if(value===undefined)return area.getItem(key);area.setItem(key,value);}catch(e){}return null;};
-const sheetId=value=>(/\/d\/([A-Za-z0-9_-]{20,})/.exec(value)||/^([A-Za-z0-9_-]{20,})$/.exec(String(value).trim())||[])[1]||'';
-let token='',sheet='',agendaOk=false,warned=false;
+const sheet=SHEET;
+let token='',agendaOk=false,warned=false;
 function note(text,link){
  $('pwa-note')?.remove();
  const box=document.createElement(link?'a':'div');box.id='pwa-note';box.textContent=text;box.setAttribute('role','status');
@@ -151,27 +153,20 @@ async function start(){
 }
 const say=text=>{$('pwa-status').textContent=text;};
 function ready(){
- /* A versão principal reaproveita a planilha do teste de conexão; aceita também #planilha=ID. */
- const linked=/^#planilha=([A-Za-z0-9_-]{20,})$/.exec(location.hash);
- if(linked){store(localStorage,SHEET_KEY,linked[1]);history.replaceState(null,'',location.pathname);}
- sheet=sheetId(store(localStorage,SHEET_KEY)||'');
- $('pwa-sheet-row').hidden=!!sheet;
  const saved=(()=>{try{return JSON.parse(store(localStorage,TOKEN_KEY)||'null');}catch(e){return null;}})();
- if(sheet&&saved&&saved.until>Date.now()){token=saved.token;until=saved.until;agendaOk=!!saved.agenda;start();return;}
+ if(saved&&saved.until>Date.now()){token=saved.token;until=saved.until;agendaOk=!!saved.agenda;start();return;}
  /* Quem já autorizou não precisa escolher conta nem aceitar de novo: a janela do Google abre e fecha sozinha. */
- const known=!!sheet&&store(localStorage,KNOWN_KEY)==='1';
+ const known=store(localStorage,KNOWN_KEY)==='1';
  if(known){$('pwa-enter').textContent='Continuar';$('pwa-other').hidden=false;}
  const enter=prompt=>{
-  const id=sheet||sheetId($('pwa-sheet').value);
-  if(!id){say('Cole o link da planilha do Nexo.');return;}
   if(!window.google?.accounts?.oauth2){say('O Google ainda está carregando. Toque de novo.');return;}
   say('Entrando…');
   google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:MODE==='grava'?SCOPE+' '+AGENDA_SCOPE:SCOPE,...(prompt===undefined?{}:{prompt}),
    callback:answer=>{
     if(!answer.access_token||(google.accounts.oauth2.hasGrantedAllScopes&&!google.accounts.oauth2.hasGrantedAllScopes(answer,SCOPE))){say('Marque a permissão das planilhas e tente de novo.');return;}
-    sheet=id;token=answer.access_token;
+    token=answer.access_token;
     agendaOk=MODE==='grava'&&(!google.accounts.oauth2.hasGrantedAllScopes||google.accounts.oauth2.hasGrantedAllScopes(answer,AGENDA_SCOPE));
-    store(localStorage,SHEET_KEY,id);store(localStorage,KNOWN_KEY,'1');
+    store(localStorage,KNOWN_KEY,'1');
     until=Date.now()+(Number(answer.expires_in||3600)-60)*1000;
     store(localStorage,TOKEN_KEY,JSON.stringify({token,agenda:agendaOk,until}));
     start();
